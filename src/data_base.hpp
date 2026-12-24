@@ -1,5 +1,12 @@
 #ifndef DATA_BASE
 #define DATA_BASE
+#include <algorithm>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <string>
+#include <utility>
+#include <vector>
 const int N=1e5+9,D=700;
 struct Index{
     char ch[70];
