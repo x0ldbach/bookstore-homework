@@ -1,3 +1,5 @@
 /task
 *.dat
 *.o
+/build
+code
