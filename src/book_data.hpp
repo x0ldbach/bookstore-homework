@@ -1,7 +1,5 @@
 #ifndef BOOK_DATA_HPP
 #define BOOK_DATA_HPP
-#include<fstream>
-#include<vector>
 using std::string;
 using std::fstream;
 using std::ifstream;

@@ -1,10 +1,5 @@
 #ifndef DATA_BASE
 #define DATA_BASE
-#include<iostream>
-#include<vector>
-#include<algorithm>
-#include<filesystem>
-#include <cstring>
 const int N=1e5+9,D=700;
 struct Index{
     char ch[70];
@@ -25,7 +20,6 @@ struct Index{
     }
 };
 
-#include <fstream>
 using std::string;
 using std::fstream;
 using std::ifstream;
