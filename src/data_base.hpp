@@ -41,7 +41,7 @@ private:
 public:
     MemoryRiver() = default;
     MemoryRiver(const string& file_name){
-        initialise(FN);
+        initialise(file_name);
     }
     void initialise(string FN = "") {
         file_name=FN;
@@ -79,7 +79,8 @@ public:
         file.write(reinterpret_cast<char *>(&tmp),sizeof(int));
         file.write(reinterpret_cast<char *>(&board),sizeofT);
     }
-    void end(){
+    ~MemoryRiver(){
+        if(!file.is_open()) return;
         string str="backup_"+file_name;
         file.close();
         file.open(str,std::ios::in|std::ios::out|std::ios::binary|std::ios::trunc);
@@ -225,7 +226,7 @@ public:
         }
         return 1;
     }
-    void Query(string str,vector<int> &rt){
+    void Query(string str,std::vector<int> &rt){
         rt.clear();
         int cnt=0;
         int now=first,pre,nxt,sz;
@@ -264,19 +265,22 @@ public:
             now=nxt;
         }
     }
-    void Query_All(vector<int> &rt){
+    void Query_All(std::vector<int> &rt){
         rt.clear();
-        file.seekg(first*SZ);
+        int now=first;
         while(now){
+            file.seekg(now*SZ);
             int sz,pre,nxt;
             file.read(reinterpret_cast<char *>(&sz),sizeof(int));
             file.read(reinterpret_cast<char *>(&pre),sizeof(int));
             file.read(reinterpret_cast<char *>(&nxt),sizeof(int));
-            while(sz){
-                T ad;
-                file.read(reinterpret_cast<char *>(&ad),sizeofT);
-                rt.push_back(ad.idx);
-                sz--;
+            std::vector<T> tmp;
+            tmp.resize(sz);
+            if(sz>0) file.read(reinterpret_cast<char *>(&tmp[0]),sz*sizeofT);
+            for(const auto &add:tmp){
+                if(add.idx!=-1){
+                    rt.push_back(add.idx);
+                }
             }
             now=nxt;
         }
