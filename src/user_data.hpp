@@ -15,7 +15,7 @@ public:
     }
 };
 struct User{
-    int id=0;
+    int id,pri;
     char name[30]={};
     char password[30]={};
 };
