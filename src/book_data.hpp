@@ -67,4 +67,5 @@ public:
         file.write(reinterpret_cast<char *>(&t),SZ);
     }
 };
+bookmemory book_data;
 #endif
