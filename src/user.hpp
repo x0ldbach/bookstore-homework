@@ -31,4 +31,7 @@ void delete_user(std::string &str){
     tmp.idx=now.idx;
     userfind.Delete(tmp);
 }
+void update_user(User &user){
+    user_data.update(user);
+}
 #endif
