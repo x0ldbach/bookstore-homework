@@ -1,5 +1,5 @@
-#ifndef BOOK_DATA_HPP
-#define BOOK_DATA_HPP
+#ifndef USER_DATA_HPP
+#define USER_DATA_HPP
 #include <exception>
 #include <fstream>
 #include <string>
@@ -20,7 +20,7 @@ struct User{
     char password[30]={};
 };
 
-class bookmemory{
+class usermemory{
 private:
     fstream file;
     const string filename="user.dat";
@@ -30,13 +30,13 @@ public:
         file.seekp(0,std::ios::end);
         return file.tellp()/SZ;
     }
-    bookmemory(){
+    usermemory(){
         file.open(filename,std::ios::binary|std::ios::in|std::ios::out);
         if(!file.is_open()){
             file.open(filename,std::ios::binary|std::ios::in|std::ios::out|std::ios::trunc);
         }
     }
-    ~bookmemory(){
+    ~usermemory(){
         file.close();
     }
     void query(std::vector<int> &q,std::vector<User> &rt){
@@ -64,4 +64,5 @@ public:
         file.write(reinterpret_cast<char *>(&t),SZ);
     }
 };
+usermemory user_data;
 #endif

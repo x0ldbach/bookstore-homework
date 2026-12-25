@@ -287,4 +287,8 @@ public:
         }
     }
 };
+MemoryRiver<Index> ISBN("ISBN.dat"),
+author("author.dat"),
+bookname("bookname.dat"),
+keyword("keyword.dat");
 #endif
