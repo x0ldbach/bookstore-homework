@@ -4,18 +4,13 @@
 #include <fstream>
 #include <string>
 #include <vector>
+#include "exception.hpp"
 using std::string;
 using std::fstream;
 using std::ifstream;
 using std::ofstream;
-class Invalid: public std::exception{
-public:
-    const char* what() const noexcept override{
-        return "Invalid\n";
-    }
-};
 struct Book{
-    int id=0;
+    int idx=0;
     char ISBN[30]={};
     char author[70]={},bookname[70]={};
     char keyword[70]={};
@@ -55,15 +50,15 @@ public:
         }
     }
     inline void add(Book &t){
-        t.id=size()+1;
+        t.idx=size()+1;
         file.seekp(0,std::ios::end);
         file.write(reinterpret_cast<char *>(&t),SZ);
     }
     inline void update(Book &t){
-        if(t.id<=0||t.id>size()){
+        if(t.idx<=0||t.idx>size()){
             throw Invalid();
         }
-        file.seekp((t.id-1)*SZ);
+        file.seekp((t.idx-1)*SZ);
         file.write(reinterpret_cast<char *>(&t),SZ);
     }
 };

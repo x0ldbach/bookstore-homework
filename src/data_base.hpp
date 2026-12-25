@@ -7,6 +7,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include "exception.hpp"
 const int N=1e5+9,D=700;
 struct Index{
     char ch[70];
@@ -91,6 +92,7 @@ public:
         file.write(reinterpret_cast<char *>(&cnt),sizeof(int));
         file.close();
     }
+private:
     T get_T(std::pair<int,int> loc){
         T rt;
         file.seekg(loc.first*SZ+3*sizeof(int)+(loc.second-1)*sizeofT);
@@ -189,6 +191,7 @@ public:
         loc=std::upper_bound(tmp.begin(),tmp.end(),target)-tmp.begin();
         return {now,loc};
     }
+public:
     void Add(T target){
         std::vector<T> new_add;
         auto loc=Find(target,new_add);
@@ -287,8 +290,9 @@ public:
         }
     }
 };
-MemoryRiver<Index> ISBN("ISBN.dat"),
-author("author.dat"),
-bookname("bookname.dat"),
-keyword("keyword.dat");
+MemoryRiver<Index> ISBNfind("ISBNindex.dat"),
+authorfind("authorindex.dat"),
+booknamefind("booknameindex.dat"),
+keywordfind("keywordindex.dat"),
+userfind("userindex.dat");
 #endif

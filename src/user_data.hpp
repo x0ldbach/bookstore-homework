@@ -4,20 +4,16 @@
 #include <fstream>
 #include <string>
 #include <vector>
+#include "exception.hpp"
 using std::string;
 using std::fstream;
 using std::ifstream;
 using std::ofstream;
-class Invalid: public std::exception{
-public:
-    const char* what() const noexcept override{
-        return "Invalid\n";
-    }
-};
 struct User{
-    int id,pri;
-    char name[30]={};
-    char password[30]={};
+    int idx,pri;
+    char name[40]={};
+    char userid[40]={};
+    char password[40]={};
 };
 
 class usermemory{
@@ -52,15 +48,15 @@ public:
         }
     }
     inline void add(User &t){
-        t.id=size()+1;
+        t.idx=size()+1;
         file.seekp(0,std::ios::end);
         file.write(reinterpret_cast<char *>(&t),SZ);
     }
     inline void update(User &t){
-        if(t.id<=0||t.id>size()){
+        if(t.idx<=0||t.idx>size()){
             throw Invalid();
         }
-        file.seekp((t.id-1)*SZ);
+        file.seekp((t.idx-1)*SZ);
         file.write(reinterpret_cast<char *>(&t),SZ);
     }
 };
