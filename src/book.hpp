@@ -37,7 +37,7 @@ void query_book_keyword(std::string &str,std::vector<Book> &ans){
     keywordfind.Query(str,bookid);
     book_data.query(bookid,ans);
 }
-void query_book_bookname(std::string &str,std::vector<Book> &ans){
+void query_book_name(std::string &str,std::vector<Book> &ans){
     std::vector<int> bookid;
     booknamefind.Query(str,bookid);
     book_data.query(bookid,ans);
