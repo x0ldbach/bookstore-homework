@@ -223,7 +223,7 @@ void buy(Command &input){
     query_book_ISBN(ISBN,ans);
     if(ans.size()!=1) throw Invalid();
     int buy_number=transform_to_int(token[2]);
-    if(ans[0].quantity<buy_number) throw Invalid();
+    if(ans[0].quantity<buy_number||buy_number==0) throw Invalid();
     ans[0].quantity-=transform_to_int(token[2]);
     update_book_quantity(ans[0]);
     if(ans[0].idx==present_book.idx) present_book=ans[0];
@@ -244,6 +244,7 @@ void import(Command &input){
     std::vector<std::string> &token=input.token;
     if(token.size()!=3) throw Invalid();
     int quantity=transform_to_int(token[1]);
+    if(quantity==0) throw Invalid();
     double totalcost=transform_to_double(token[2]);
     if(present_book.idx==0) throw Invalid();
     present_book.quantity+=quantity;
@@ -330,10 +331,10 @@ void show_finance(Command &input){
     if(token.size()==2){
         fin_del ans=finance.query_all();
         if(ans.cnt==0){
-            std::cout<<"+0.00 -0.00\n";
+            std::cout<<"+ 0.00 - 0.00\n";
             return;
         }
-        std::cout<<"+"<<ans.sumin<<" -"<<ans.sumout<<"\n";
+        std::cout<<"+ "<<ans.sumin<<" - "<<ans.sumout<<"\n";
         return;
     }
     if(token.size()==3){
