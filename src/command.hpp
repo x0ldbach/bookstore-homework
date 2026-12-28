@@ -127,7 +127,7 @@ void regis(Command &input){
     new_user.pri=1;
     if(!check_userid(token[1])) throw Invalid();
     if(!check_password(token[2])) throw Invalid();
-    if(!check_username(token[2])) throw Invalid();
+    if(!check_username(token[3])) throw Invalid();
     strcpy(new_user.userid,token[1].c_str());
     strcpy(new_user.password,token[2].c_str());
     strcpy(new_user.name,token[3].c_str());
@@ -148,6 +148,7 @@ void passwd(Command &input){
     }
     if(token.size()!=4) throw Invalid();
     User get_user=query_user(token[1]);
+    if(!check_password(token[2])) throw Invalid();
     if(strcmp(token[2].c_str(),get_user.password)) throw Invalid();
     if(!check_password(token[3])) throw Invalid();
     strcpy(get_user.password,token[3].c_str());
