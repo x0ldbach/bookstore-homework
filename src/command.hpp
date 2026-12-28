@@ -54,22 +54,35 @@ double transform_to_double(std::string str){
     }
     return rt;
 }
-std::stack<User> stk;
+struct stk_node{
+    User user;
+    int idx;
+};
+std::stack<stk_node> stk;
 std::multiset<int> online;
+Book present_book;
+Book get_now_book(stk_node &node){
+    if(node.idx==0) return Book();
+    std::vector<int> ask;
+    ask.push_back(node.idx);
+    std::vector<Book> ans;
+    book_data.query(ask,ans);
+    return ans[0];
+}
 void su(Command &input){
     std::vector<std::string> &token=input.token;
     if(input.user.pri<0) throw Invalid();
     if(input.token.size()==3){
         User get_user=query_user(token[1]);
         if(strcmp(get_user.password,token[2].c_str())) throw Invalid();
-        stk.push(get_user);
+        stk.push((stk_node){get_user,0});
         online.insert(get_user.idx);
         return;
     }
     if(token.size()==2){
         User get_user=query_user(token[1]);
         if(get_user.pri>=input.user.pri) throw Invalid();
-        stk.push(get_user);
+        stk.push((stk_node){get_user,0});
         online.insert(get_user.idx);
         return;
     }
@@ -82,7 +95,7 @@ void logout(Command &input){
     if(input.user.pri<1){
         throw Invalid();
     }
-    online.erase(online.find(stk.top().idx));
+    online.erase(online.find(stk.top().user.idx));
     stk.pop();
 }
 void regis(Command &input){
@@ -203,7 +216,6 @@ void show_book(Command &input){
     }
     throw Invalid();
 }
-Book present_book=Book();
 void buy(Command &input){
     if(input.user.pri<1) throw Invalid();
     std::vector<std::string> &token=input.token;
@@ -216,6 +228,7 @@ void buy(Command &input){
     if(ans[0].quantity<buy_number) throw Invalid();
     ans[0].quantity-=transform_to_int(token[2]);
     update_book_quantity(ans[0]);
+    if(ans[0].idx==present_book.idx) present_book=ans[0];
     fin_del add;
     add.sumout=double(ans[0].price*buy_number);
     finance.add(add);
@@ -228,6 +241,7 @@ void select(Command &input){
     query_book_ISBN(token[1],ans);
     if(ans.size()!=1) throw Invalid();
     present_book=ans[0];
+    stk.top().idx=present_book.idx;
 }
 void import(Command &input){
     if(input.user.pri<3) throw Invalid();

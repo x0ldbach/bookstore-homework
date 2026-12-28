@@ -23,10 +23,12 @@ int main(){
     initialize();
     std::string input;
     while(getline(std::cin,input)){
+        if(!stk.empty())present_book=get_now_book(stk.top());
+        else present_book=Book();
         try{
             if(input=="quit"||input=="exit") return 0;
             Command com;
-            if(stk.size()!=0) com.user=stk.top();
+            if(stk.size()!=0) com.user=stk.top().user;
             parser(input,com.token);
             std::vector<std::string> &token=com.token;
             if(token.size()==0) continue;
