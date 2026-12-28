@@ -228,7 +228,7 @@ void buy(Command &input){
     update_book_quantity(ans[0]);
     if(ans[0].idx==present_book.idx) present_book=ans[0];
     fin_del add;
-    add.sumout=double(ans[0].price*buy_number);
+    add.sumin=double(ans[0].price*buy_number);
     finance.add(add);
 }
 void select(Command &input){
@@ -248,7 +248,7 @@ void import(Command &input){
     present_book.quantity+=quantity;
     update_book_quantity(present_book);
     fin_del add;
-    add.sumin=totalcost;
+    add.sumout=totalcost;
     finance.add(add);
 }
 void modify(Command &input){
