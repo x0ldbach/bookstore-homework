@@ -19,6 +19,22 @@ struct Command{
     User user=User();
     std::vector<std::string> token;
 };
+const std::regex userid_rule("[a-zA-Z0-9_]{1,30}");
+const std::regex password_rule("[a-zA-Z0-9_]{1,30}");
+const std::regex username_rule("[!-~]{1,30}");
+const std::regex raw_ISBN_rule("[!-~]{1,20}");
+bool check_userid(std::string str){
+    return std::regex_match(str,userid_rule);
+}
+bool check_password(std::string str){
+    return std::regex_match(str,password_rule);
+}
+bool check_username(std::string str){
+    return std::regex_match(str,username_rule);
+}
+bool check_ISBN(std::string str){
+    return std::regex_match(str,raw_ISBN_rule);
+}
 void parser(std::string &str,std::vector<std::string> &command){
     str+=" ";
     command.clear();
@@ -31,7 +47,7 @@ void parser(std::string &str,std::vector<std::string> &command){
     }
 }
 int transform_to_int(std::string str){
-    if(str.empty()) throw Invalid();
+    if(str.empty()||str.size()>10) throw Invalid();
     long long rt=0;
     for(auto ch:str){
         if(ch<'0'||ch>'9') throw Invalid();
@@ -53,6 +69,7 @@ double transform_to_double(std::string str){
         rt=rt*10+double(ch-'0');
         if(vst) cnt++;
     }
+    if(vst&&cnt==0) throw Invalid();
     return rt/pow(10.0,cnt);
 }
 struct stk_node{
@@ -73,8 +90,11 @@ Book get_now_book(stk_node &node){
 void su(Command &input){
     std::vector<std::string> &token=input.token;
     if(input.user.pri<0) throw Invalid();
+    if(token.size()<2) throw Invalid();
+    if(check_userid(token[1])==0) throw Invalid();
     if(input.token.size()==3){
         User get_user=query_user(token[1]);
+        if(check_password(token[2])==0) throw Invalid();
         if(strcmp(get_user.password,token[2].c_str())) throw Invalid();
         stk.push((stk_node){get_user,0});
         online.insert(get_user.idx);
@@ -105,6 +125,9 @@ void regis(Command &input){
     if(input.token.size()!=4) throw Invalid();
     User new_user;
     new_user.pri=1;
+    if(!check_userid(token[1])) throw Invalid();
+    if(!check_password(token[2])) throw Invalid();
+    if(!check_username(token[2])) throw Invalid();
     strcpy(new_user.userid,token[1].c_str());
     strcpy(new_user.password,token[2].c_str());
     strcpy(new_user.name,token[3].c_str());
@@ -115,7 +138,9 @@ void passwd(Command &input){
     if(input.user.pri<1) throw Invalid();
     if(input.user.pri==7){
         if(token.size()==3){
+            if(!check_userid(token[1])) throw Invalid();
             User get_user=query_user(token[1]);
+            if(!check_password(token[2])) throw Invalid();
             strcpy(get_user.password,token[2].c_str());
             update_user(get_user);
             return;
@@ -124,6 +149,7 @@ void passwd(Command &input){
     if(token.size()!=4) throw Invalid();
     User get_user=query_user(token[1]);
     if(strcmp(token[2].c_str(),get_user.password)) throw Invalid();
+    if(!check_password(token[3])) throw Invalid();
     strcpy(get_user.password,token[3].c_str());
     update_user(get_user);
 }
@@ -132,13 +158,16 @@ void useradd(Command &input){
     std::vector<std::string> &token=input.token;
     if(token.size()!=5) throw Invalid();
     User new_user;
+    if(!check_userid(token[1])) throw Invalid();
     strcpy(new_user.userid,token[1].c_str());
+    if(!check_password(token[2])) throw Invalid();
     strcpy(new_user.password,token[2].c_str());
     if(token[3].size()!=1) throw Invalid();
     int pri=token[3][0]-'0';
     if(pri!=1&&pri!=3&&pri!=7) throw Invalid();
     if(pri>=input.user.pri) throw Invalid();
     new_user.pri=pri;
+    if(!check_username(token[4])) throw Invalid();
     strcpy(new_user.name,token[4].c_str());
     add_user(new_user);
 }
@@ -146,6 +175,7 @@ void del_user(Command &input){
     if(input.user.pri<7) throw Invalid();
     std::vector<std::string> &token=input.token;
     if(token.size()!=2) throw Invalid(); 
+    if(!check_userid(token[1])) throw Invalid();
     User get_user=query_user(token[1]);
     if(online.find(get_user.idx)!=online.end()) throw Invalid();
     delete_user(token[1]);
@@ -226,6 +256,7 @@ void buy(Command &input){
     std::vector<std::string> &token=input.token;
     if(token.size()!=3) throw Invalid();
     std::string ISBN=token[1];
+    if(!check_ISBN(ISBN)) throw Invalid();
     std::vector<Book> ans;
     query_book_ISBN(ISBN,ans);
     if(ans.size()!=1) throw Invalid();
@@ -243,6 +274,7 @@ void select(Command &input){
     if(input.user.pri<3) throw Invalid();
     std::vector<std::string> &token=input.token;
     if(token.size()!=2) throw Invalid();
+    if(!check_ISBN(token[1])) throw Invalid();
     present_book=select(token[1]);
     stk.top().idx=present_book.idx;
 }
