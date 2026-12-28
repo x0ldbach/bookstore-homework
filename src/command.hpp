@@ -31,6 +31,7 @@ void parser(std::string &str,std::vector<std::string> &command){
     }
 }
 int transform_to_int(std::string str){
+    if(str.empty()) throw Invalid();
     int rt=0;
     for(auto ch:str){
         if(ch<'0'||ch>'9') throw Invalid();
@@ -39,6 +40,7 @@ int transform_to_int(std::string str){
     return rt;
 }
 double transform_to_double(std::string str){
+    if(str.empty()||str==".") throw Invalid();
     double rt=0;int cnt=0,vst=0;
     for(auto ch:str){
         if((ch<'0'||ch>'9')&&ch!='.') throw Invalid();
@@ -157,7 +159,10 @@ const std::regex author_rule(
     R"rmk(-author="([!#-~]{1,60})")rmk"
 );
 const std::regex keyword_rule(
-    R"rmk(-keyword="([!#-{}~]{1,60})")rmk"
+    R"rmk(-keyword="([!#-~]{1,60})")rmk"
+);
+const std::regex price_rule(
+    R"rmk(-price=([0-9.]{1,13}))rmk"
 );
 void show_book(Command &input){
     if(input.user.pri<1) throw Invalid();
@@ -208,6 +213,7 @@ void show_book(Command &input){
     }
     if(std::regex_match(ask,result,keyword_rule)){
         std::string keyword=result[1].str();
+        if(keyword.find('|')!=std::string::npos) throw Invalid();
         query_book_keyword(keyword,ans);
         print_ans();
         return;
@@ -292,19 +298,25 @@ void modify(Command &input){
             new_keyword=result[1].str();
             continue;
         }
+        if(std::regex_match(now,result,price_rule)){
+            if(change_price) throw Invalid();
+            change_price=1;
+            new_price=result[1].str();
+            continue;
+        }
         throw Invalid();
     }
-    int final_price;
+    double final_price;
     Book tmp_book=present_book,pre_book=present_book;
     if(change_price){
         final_price=transform_to_double(new_price);
     }
     if(change_ISBN){
         strcpy(tmp_book.ISBN,new_ISBN.c_str());
-        check_update_ISBN(tmp_book,pre_book);
+        check_update_ISBN(pre_book,tmp_book);
     }
     if(change_keyword){
-        strcpy(tmp_book.keyword,new_name.c_str());
+        strcpy(tmp_book.keyword,new_keyword.c_str());
         update_book_keyword(present_book,tmp_book);
     }
     if(change_ISBN){
@@ -316,7 +328,7 @@ void modify(Command &input){
     }
     if(change_name){
         strcpy(tmp_book.bookname,new_name.c_str());
-        update_book_author(present_book,tmp_book);
+        update_book_name(present_book,tmp_book);
     }
     if(change_price){
         tmp_book.price=final_price;
