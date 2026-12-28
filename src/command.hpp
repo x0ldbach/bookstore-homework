@@ -258,7 +258,7 @@ void modify(Command &input){
     if(input.user.pri<3) throw Invalid();
     std::vector<std::string> &token=input.token;
     if(present_book.idx==0) throw Invalid();
-    if(token.size()<=1||token.size()>5) throw Invalid();
+    if(token.size()<=1||token.size()>6) throw Invalid();
     bool change_name=0,change_ISBN=0,change_author=0,change_keyword=0,change_price=0;
     int isone=1;
     std::string new_name,new_ISBN,new_author,new_keyword,new_price;
@@ -280,13 +280,13 @@ void modify(Command &input){
             new_name=result[1].str();
             continue;
         }
-        if(std::regex_match(token[1],result,author_rule)){
+        if(std::regex_match(now,result,author_rule)){
             if(change_author) throw Invalid();
             change_author=1;
             new_author=result[1].str();
             continue;
         }
-        if(std::regex_match(token[1],result,keyword_rule)){
+        if(std::regex_match(now,result,keyword_rule)){
             if(change_keyword) throw Invalid();
             change_keyword=1;
             new_keyword=result[1].str();

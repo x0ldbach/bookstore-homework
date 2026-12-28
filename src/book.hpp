@@ -96,7 +96,7 @@ void update_book_keyword(Book &a,Book &b){
         tmp.idx=a.idx;
         keywordfind.Add(tmp);
     }
-    strcpy(a.bookname,b.bookname);
+    strcpy(a.keyword,b.keyword);
 }
 void update_book_name(Book &a,Book &b){
     Index tmp;
