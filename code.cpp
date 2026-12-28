@@ -26,12 +26,12 @@ int main(){
         if(!stk.empty())present_book=get_now_book(stk.top());
         else present_book=Book();
         try{
-            if(input=="quit"||input=="exit") return 0;
             Command com;
             if(stk.size()!=0) com.user=stk.top().user;
             parser(input,com.token);
             std::vector<std::string> &token=com.token;
             if(token.size()==0) continue;
+            if(token.size()==0&&(token[0]=="quit"||token[0]=="exit")) return 0;
             if(token[0]=="su") {su(com);continue;}
             if(token[0]=="logout") {logout(com);continue;}
             if(token[0]=="register") {regis(com);continue;}
