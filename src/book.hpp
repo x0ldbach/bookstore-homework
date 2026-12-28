@@ -98,7 +98,7 @@ void update_book_keyword(Book &a,Book &b){
     }
     strcpy(a.bookname,b.bookname);
 }
-void update_book_bookname(Book &a,Book &b){
+void update_book_name(Book &a,Book &b){
     Index tmp;
     strcpy(tmp.ch,a.bookname);
     tmp.idx=a.idx;
