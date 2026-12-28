@@ -230,6 +230,7 @@ void buy(Command &input){
     fin_del add;
     add.sumin=double(ans[0].price*buy_number);
     finance.add(add);
+    std::cout<<ans[0].price*buy_number<<"\n";
 }
 void select(Command &input){
     if(input.user.pri<3) throw Invalid();
