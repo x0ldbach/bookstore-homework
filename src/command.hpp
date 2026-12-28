@@ -357,7 +357,7 @@ void show_finance(Command &input){
             return;
         }
         fin_del ans=finance.query(num);
-        std::cout<<"+"<<ans.sumin<<" -"<<ans.sumout<<"\n";
+        std::cout<<"+ "<<ans.sumin<<" - "<<ans.sumout<<"\n";
         return;
     }
     throw Invalid();
