@@ -31,7 +31,7 @@ int main(){
             parser(input,com.token);
             std::vector<std::string> &token=com.token;
             if(token.size()==0) continue;
-            if(token.size()==0&&(token[0]=="quit"||token[0]=="exit")) return 0;
+            if(token.size()==1&&(token[0]=="quit"||token[0]=="exit")) return 0;
             if(token[0]=="su") {su(com);continue;}
             if(token[0]=="logout") {logout(com);continue;}
             if(token[0]=="register") {regis(com);continue;}
