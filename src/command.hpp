@@ -42,17 +42,15 @@ double transform_to_double(std::string str){
     double rt=0;int cnt=0,vst=0;
     for(auto ch:str){
         if((ch<'0'||ch>'9')&&ch!='.') throw Invalid();
-        cnt++;
         if(ch=='.'){
             if(vst) throw Invalid();
-            rt/=std::pow(10.0,(double)cnt);
             vst=1;
             continue;
         }
         rt=rt*10+double(ch-'0');
-        if(vst) rt/=10.0;
+        if(vst) cnt++;
     }
-    return rt;
+    return rt/pow(10.0,cnt);
 }
 struct stk_node{
     User user;
@@ -237,10 +235,7 @@ void select(Command &input){
     if(input.user.pri<3) throw Invalid();
     std::vector<std::string> &token=input.token;
     if(token.size()!=2) throw Invalid();
-    std::vector<Book> ans;
-    query_book_ISBN(token[1],ans);
-    if(ans.size()!=1) throw Invalid();
-    present_book=ans[0];
+    present_book=select(token[1]);
     stk.top().idx=present_book.idx;
 }
 void import(Command &input){
