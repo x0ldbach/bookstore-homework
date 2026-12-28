@@ -32,15 +32,16 @@ void parser(std::string &str,std::vector<std::string> &command){
 }
 int transform_to_int(std::string str){
     if(str.empty()) throw Invalid();
-    int rt=0;
+    long long rt=0;
     for(auto ch:str){
         if(ch<'0'||ch>'9') throw Invalid();
         rt=rt*10+ch-'0';
+        if(rt>2147483647) throw Invalid();
     }
     return rt;
 }
 double transform_to_double(std::string str){
-    if(str.empty()||str==".") throw Invalid();
+    if(str.empty()||str=="."||str.size()>13) throw Invalid();
     double rt=0;int cnt=0,vst=0;
     for(auto ch:str){
         if((ch<'0'||ch>'9')&&ch!='.') throw Invalid();
