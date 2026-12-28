@@ -22,32 +22,32 @@ void initialize(){
 int main(){
     initialize();
     std::string input;
-    while(1){
+    while(getline(std::cin,input)){
         try{
-            getline(std::cin,input);
             if(input=="quit"||input=="exit") return 0;
             Command com;
             if(stk.size()!=0) com.user=stk.top();
             parser(input,com.token);
             std::vector<std::string> &token=com.token;
             if(token.size()==0) continue;
-            if(token[0]=="su") su(com);
-            if(token[0]=="logout") logout(com);
-            if(token[0]=="register") regis(com);
-            if(token[0]=="passwd")  passwd(com);
-            if(token[0]=="useradd") passwd(com);
-            if(token[0]=="delete") del_user(com);
+            if(token[0]=="su") {su(com);continue;}
+            if(token[0]=="logout") {logout(com);continue;}
+            if(token[0]=="register") {regis(com);continue;}
+            if(token[0]=="passwd")  {passwd(com);continue;}
+            if(token[0]=="useradd") {useradd(com);continue;}
+            if(token[0]=="delete") {del_user(com);continue;}
             if(token[0]=="show"){
                 if(token.size()>=2&&token[1]=="finance"){
                     show_finance(com);
                     continue;
                 }
                 show_book(com);
+                continue;
             }
-            if(token[0]=="buy") buy(com);
-            if(token[0]=="select") select(com);
-            if(token[0]=="modify") modify(com);
-            if(token[0]=="import") import(com);
+            if(token[0]=="buy") {buy(com);continue;}
+            if(token[0]=="select") {select(com);continue;}
+            if(token[0]=="modify") {modify(com);continue;}
+            if(token[0]=="import") {import(com);continue;}
             throw Invalid();
         }catch(const Invalid &ec){
             std::cout<<ec.what();
