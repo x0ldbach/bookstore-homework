@@ -4,12 +4,17 @@
 #include<stack>
 #include<vector>
 #include<set>
+#include<regex>
+#include<algorithm>
+#include<cmath>
+#include<iostream>
 #include "data_base.hpp"
 #include "user_data.hpp"
 #include "book_data.hpp"
 #include "exception.hpp"
 #include "book.hpp"
 #include "user.hpp"
+#include "log.hpp"
 struct Command{
     User user;
     std::vector<std::string> token;
@@ -24,6 +29,31 @@ void parser(std::string &str,std::vector<std::string> &command){
             pre=i+1;
         }
     }
+}
+int transform_to_int(std::string str){
+    std::reverse(str.begin(),str.end());
+    int rt=0;
+    for(auto ch:str){
+        if(ch<'0'||ch>'9') throw Invalid();
+        rt=rt*10+ch-'0';
+    }
+    return rt;
+}
+double transform_to_double(std::string str){
+    std::reverse(str.begin(),str.end());
+    double rt=0;int cnt=0,vst=0;
+    for(auto ch:str){
+        if((ch<'0'||ch>'9')&&ch!='.') throw Invalid();
+        cnt++;
+        if(ch=='.'){
+            if(vst) throw Invalid();
+            rt/=std::pow(10.0,(double)cnt);
+            vst=1;
+            continue;
+        }
+        rt=rt*10+double(ch-'0');
+    }
+    return rt;
 }
 std::stack<User> stk;
 std::multiset<int> online;
@@ -107,5 +137,205 @@ void del_user(Command &input){
     User get_user=query_user(token[1]);
     if(online.find(get_user.idx)!=online.end()) throw Invalid();
     delete_user(token[1]);
+}
+const std::regex ISBN_rule(
+    "-ISBN=([!-~]{1,20})"
+);
+const std::regex name_rule(
+    R"rmk(-name="([!#-~]{1,60})")rmk"
+);
+const std::regex author_rule(
+    R"rmk(-author="([!#-~]{1,60})")rmk"
+);
+const std::regex keyword_rule(
+    R"rmk(-keyword="([!#-{}~]{1,60})")rmk"
+);
+void show_book(Command &input){
+    if(input.user.pri<1) throw Invalid();
+    std::vector<std::string> &token=input.token;
+    std::vector<Book> ans;
+    std::vector<int> get_id;
+    auto print_ans=[&](){
+        if(ans.empty()){
+            std::cout<<"\n";
+            return;
+        }
+        std::sort(ans.begin(),ans.end(),
+        [](const Book &a,const Book &b){
+            return std::strcmp(a.ISBN,b.ISBN)<0;
+        });
+        
+        for(auto &b:ans){
+            std::cout<<b.ISBN<<"\t"<<b.bookname<<"\t"<<b.author<<"\t"
+            <<b.keyword<<"\t"<<b.price<<"\t"<<b.quantity<<"\n";
+        }
+    };
+    if(token.size()==1){
+        ISBNfind.Query_All(get_id);
+        book_data.query(get_id,ans);
+        print_ans();
+        return;
+    }
+    if(token.size()!=2) throw Invalid();
+    std::string &ask=input.token[1];
+    std::smatch result;
+    if(std::regex_match(ask,result,ISBN_rule)){
+        std::string ISBN=result[1].str();
+        query_book_ISBN(ISBN,ans);
+        print_ans();
+        return;
+    }
+    if(std::regex_match(ask,result,name_rule)){
+        std::string name=result[1].str();
+        query_book_name(name,ans);
+        print_ans();
+        return;
+    }
+    if(std::regex_match(ask,result,author_rule)){
+        std::string author=result[1].str();
+        query_book_author(author,ans);
+        print_ans();
+        return;
+    }
+    if(std::regex_match(ask,result,keyword_rule)){
+        std::string keyword=result[1].str();
+        query_book_keyword(keyword,ans);
+        print_ans();
+        return;
+    }
+    throw Invalid();
+}
+Book present_book=Book();
+void buy(Command &input){
+    if(input.user.pri<1) throw Invalid();
+    std::vector<std::string> &token=input.token;
+    if(token.size()!=3) throw Invalid();
+    std::string ISBN=token[1];
+    std::vector<Book> ans;
+    query_book_ISBN(ISBN,ans);
+    if(ans.size()!=1) throw Invalid();
+    int buy_number=transform_to_int(token[2]);
+    if(ans[0].quantity<buy_number) throw Invalid();
+    ans[0].quantity-=transform_to_int(token[2]);
+    update_book_quantity(ans[0]);
+    fin_del add;
+    add.sumout=double(ans[0].price*buy_number);
+    finance.add(add);
+}
+void select(Command &input){
+    if(input.user.pri<3) throw Invalid();
+    std::vector<std::string> &token=input.token;
+    if(token.size()!=2) throw Invalid();
+    std::vector<Book> ans;
+    query_book_ISBN(token[1],ans);
+    if(ans.size()!=1) throw Invalid();
+    present_book=ans[0];
+}
+void import(Command &input){
+    if(input.user.pri<3) throw Invalid();
+    std::vector<std::string> &token=input.token;
+    if(token.size()!=3) throw Invalid();
+    int quantity=transform_to_int(token[1]);
+    double totalcost=transform_to_double(token[2]);
+    if(present_book.idx==0) throw Invalid();
+    present_book.quantity+=quantity;
+    update_book_quantity(present_book);
+    fin_del add;
+    add.sumin=totalcost;
+    finance.add(add);
+}
+void modify(Command &input){
+    if(input.user.pri<3) throw Invalid();
+    std::vector<std::string> &token=input.token;
+    if(present_book.idx==0) throw Invalid();
+    if(token.size()<=1||token.size()>5) throw Invalid();
+    bool change_name=0,change_ISBN=0,change_author=0,change_keyword=0,change_price=0;
+    int isone=1;
+    std::string new_name,new_ISBN,new_author,new_keyword,new_price;
+    for(auto now:token){
+        if(isone){
+            isone=0;
+            continue;
+        }
+        std::smatch result;
+        if(std::regex_match(now,result,ISBN_rule)){
+            if(change_ISBN) throw Invalid();
+            change_ISBN=1;
+            new_ISBN=result[1].str();
+            continue;
+        }
+        if(std::regex_match(now,result,name_rule)){
+            if(change_name) throw Invalid();
+            change_name=1;
+            new_name=result[1].str();
+            continue;
+        }
+        if(std::regex_match(token[1],result,author_rule)){
+            if(change_author) throw Invalid();
+            change_author=1;
+            new_author=result[1].str();
+            continue;
+        }
+        if(std::regex_match(token[1],result,keyword_rule)){
+            if(change_keyword) throw Invalid();
+            change_keyword=1;
+            new_keyword=result[1].str();
+            continue;
+        }
+        throw Invalid();
+    }
+    int final_price;
+    Book tmp_book=present_book,pre_book=present_book;
+    if(change_price){
+        final_price=transform_to_double(new_price);
+    }
+    if(change_ISBN){
+        strcpy(tmp_book.ISBN,new_ISBN.c_str());
+        check_update_ISBN(tmp_book,pre_book);
+    }
+    if(change_keyword){
+        strcpy(tmp_book.keyword,new_name.c_str());
+        update_book_keyword(present_book,tmp_book);
+    }
+    if(change_ISBN){
+        update_book_ISBN(present_book,tmp_book);
+    }
+    if(change_author){
+        strcpy(tmp_book.author,new_author.c_str());
+        update_book_author(present_book,tmp_book);
+    }
+    if(change_name){
+        strcpy(tmp_book.bookname,new_name.c_str());
+        update_book_author(present_book,tmp_book);
+    }
+    if(change_price){
+        tmp_book.price=final_price;
+    }
+    book_data.update(tmp_book);
+    present_book=tmp_book;
+}
+void show_finance(Command &input){
+    if(input.user.pri<7) throw Invalid();
+    std::vector<std::string> &token=input.token;
+    if(token.size()==2){
+        fin_del ans=finance.query_all();
+        if(ans.cnt==0){
+            std::cout<<"+0.00 -0.00\n";
+            return;
+        }
+        std::cout<<"+"<<ans.sumin<<" -"<<ans.sumout<<"\n";
+        return;
+    }
+    if(token.size()==3){
+        int num=transform_to_int(token[2]);
+        if(num==0){
+            std::cout<<"\n";
+            return;
+        }
+        fin_del ans=finance.query(num);
+        std::cout<<"+"<<ans.sumin<<" -"<<ans.sumout<<"\n";
+        return;
+    }
+    throw Invalid();
 }
 #endif
