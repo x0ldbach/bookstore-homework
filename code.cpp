@@ -25,12 +25,12 @@ int main(){
     while(1){
         try{
             getline(std::cin,input);
+            if(input=="quit"||input=="exit") return 0;
             Command com;
             if(stk.size()!=0) com.user=stk.top();
             parser(input,com.token);
             std::vector<std::string> &token=com.token;
             if(token.size()==0) continue;
-            if(input=="quit"||input=="exit") return 0;
             if(token[0]=="su") su(com);
             if(token[0]=="logout") logout(com);
             if(token[0]=="register") regis(com);
