@@ -10,6 +10,7 @@ class log_finance{
 private:
     std::fstream file;
     int SZ=sizeof(fin_del);
+public:
     log_finance(){
         file.open("finance.dat",std::ios::in|std::ios::out|std::ios::binary);
         if(!file.is_open()){
@@ -19,7 +20,6 @@ private:
             file.write(reinterpret_cast<char*>(&add),SZ);
         }
     }
-public:
     void add(fin_del &input){
         file.seekp(0,std::ios::end);
         file.seekg(-SZ,std::ios::end);
