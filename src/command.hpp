@@ -31,7 +31,6 @@ void parser(std::string &str,std::vector<std::string> &command){
     }
 }
 int transform_to_int(std::string str){
-    std::reverse(str.begin(),str.end());
     int rt=0;
     for(auto ch:str){
         if(ch<'0'||ch>'9') throw Invalid();
@@ -40,7 +39,6 @@ int transform_to_int(std::string str){
     return rt;
 }
 double transform_to_double(std::string str){
-    std::reverse(str.begin(),str.end());
     double rt=0;int cnt=0,vst=0;
     for(auto ch:str){
         if((ch<'0'||ch>'9')&&ch!='.') throw Invalid();
@@ -52,6 +50,7 @@ double transform_to_double(std::string str){
             continue;
         }
         rt=rt*10+double(ch-'0');
+        if(vst) rt/=10.0;
     }
     return rt;
 }
