@@ -10,7 +10,7 @@ using std::fstream;
 using std::ifstream;
 using std::ofstream;
 struct User{
-    int idx,pri;
+    int idx=0,pri=0;
     char name[40]={};
     char userid[40]={};
     char password[40]={};
