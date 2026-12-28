@@ -15,7 +15,7 @@ struct Book{
     char author[70]={},bookname[70]={};
     char keyword[70]={};
     int quantity=0;
-    double price=0,totalcost=0;
+    double price=0;
 };
 
 class bookmemory{

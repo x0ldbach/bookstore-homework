@@ -16,7 +16,7 @@
 #include "user.hpp"
 #include "log.hpp"
 struct Command{
-    User user;
+    User user=User();
     std::vector<std::string> token;
 };
 void parser(std::string &str,std::vector<std::string> &command){
@@ -57,20 +57,6 @@ double transform_to_double(std::string str){
 }
 std::stack<User> stk;
 std::multiset<int> online;
-void initialize(){
-    std::ios::sync_with_stdio(0);
-    std::cin.tie(0);
-    std::cout.tie(0);
-    std::cout<<std::fixed<<std::setprecision(2);
-    if(user_data.size()==0){
-        User root{};
-        strcpy(root.userid,"root");
-        strcpy(root.password,"sjtu");
-        strcpy(root.name,"root");
-        root.pri=7;
-        add_user(root);
-    }
-};
 void su(Command &input){
     std::vector<std::string> &token=input.token;
     if(input.user.pri<0) throw Invalid();
@@ -330,6 +316,8 @@ void modify(Command &input){
 void show_finance(Command &input){
     if(input.user.pri<7) throw Invalid();
     std::vector<std::string> &token=input.token;
+    if(token.size()<0) throw Invalid();
+    if(token[0]!="show"||token[1]!="finance") throw Invalid();
     if(token.size()==2){
         fin_del ans=finance.query_all();
         if(ans.cnt==0){
