@@ -57,7 +57,20 @@ double transform_to_double(std::string str){
 }
 std::stack<User> stk;
 std::multiset<int> online;
-void initialize();
+void initialize(){
+    std::ios::sync_with_stdio(0);
+    std::cin.tie(0);
+    std::cout.tie(0);
+    std::cout<<std::fixed<<std::setprecision(2);
+    if(user_data.size()==0){
+        User root{};
+        strcpy(root.userid,"root");
+        strcpy(root.password,"sjtu");
+        strcpy(root.name,"root");
+        root.pri=7;
+        add_user(root);
+    }
+};
 void su(Command &input){
     std::vector<std::string> &token=input.token;
     if(input.user.pri<0) throw Invalid();
