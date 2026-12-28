@@ -244,8 +244,9 @@ void import(Command &input){
     std::vector<std::string> &token=input.token;
     if(token.size()!=3) throw Invalid();
     int quantity=transform_to_int(token[1]);
-    if(quantity==0) throw Invalid();
+    if(quantity<=0) throw Invalid();
     double totalcost=transform_to_double(token[2]);
+    if(totalcost<=0) throw Invalid();
     if(present_book.idx==0) throw Invalid();
     present_book.quantity+=quantity;
     update_book_quantity(present_book);
