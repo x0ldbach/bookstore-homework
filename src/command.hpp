@@ -292,9 +292,9 @@ void import(Command &input,double &sumin,double &sumout){
     present_book.quantity+=quantity;
     update_book_quantity(present_book);
     fin_del add;
-    sumout+=totalcost;
-    finance.add(add);
     add.sumout=totalcost;
+    finance.add(add);
+    sumout+=totalcost;
 }
 void modify(Command &input){
     if(input.user.pri<3) throw Invalid();
