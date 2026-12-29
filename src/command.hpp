@@ -252,7 +252,7 @@ void show_book(Command &input){
     }
     throw Invalid();
 }
-void buy(Command &input){
+void buy(Command &input,double &sumin,double &sumout){
     if(input.user.pri<1) throw Invalid();
     std::vector<std::string> &token=input.token;
     if(token.size()!=3) throw Invalid();
@@ -269,6 +269,7 @@ void buy(Command &input){
     fin_del add;
     add.sumin=double(ans[0].price*buy_number);
     finance.add(add);
+    sumin+=ans[0].price*buy_number;
     std::cout<<ans[0].price*buy_number<<"\n";
 }
 void select(Command &input){
@@ -279,7 +280,7 @@ void select(Command &input){
     present_book=select(token[1]);
     stk.top().idx=present_book.idx;
 }
-void import(Command &input){
+void import(Command &input,double &sumin,double &sumout){
     if(input.user.pri<3) throw Invalid();
     std::vector<std::string> &token=input.token;
     if(token.size()!=3) throw Invalid();
@@ -291,8 +292,9 @@ void import(Command &input){
     present_book.quantity+=quantity;
     update_book_quantity(present_book);
     fin_del add;
-    add.sumout=totalcost;
+    sumout+=totalcost;
     finance.add(add);
+    add.sumout=totalcost;
 }
 void modify(Command &input){
     if(input.user.pri<3) throw Invalid();
@@ -395,5 +397,20 @@ void show_finance(Command &input){
         return;
     }
     throw Invalid();
+}
+void report_log(Command &input){
+    if(input.user.pri<7) throw Invalid();
+    if(input.token.size()!=1) throw Invalid();
+    sys_log.print_sys_log();
+}
+void report_finance(Command &input){
+    if(input.user.pri<7) throw Invalid();
+    if(input.token.size()!=2) throw Invalid();
+    sys_log.print_finance_log();
+}
+void report_employee(Command &input){
+    if(input.user.pri<7) throw Invalid();
+    if(input.token.size()!=2) throw Invalid();
+    sys_log.print_employee_log();
 }
 #endif
