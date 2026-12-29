@@ -33,6 +33,7 @@ int main(){
             command_log add;
             std::string tmp;
             for(auto t:token) tmp+=t+" ";
+            if(tmp.size()>=sizeof(add.ch)) throw Invalid();
             strcpy(add.ch,tmp.c_str());
             add.user=com.user;
             if(add.user.pri==0){
