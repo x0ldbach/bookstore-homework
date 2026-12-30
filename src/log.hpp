@@ -66,7 +66,7 @@ private:
     const int SZ=sizeof(command_log);
 public:
     log_system(){
-        file.open("system.log",std::ios::in|std::ios::out|std::ios::binary|std::ios::trunc);
+        file.open("system.dat",std::ios::in|std::ios::out|std::ios::binary|std::ios::trunc);
     }
     ~log_system(){
         file.close();
